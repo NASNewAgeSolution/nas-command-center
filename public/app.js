@@ -6,6 +6,9 @@ let currentJobFilter = "All";
 let currentLeadFilter = "All";
 let currentDocFilter = "All";
 let pendingDropFile = null;
+let calViewYear = new Date().getFullYear();
+let calViewMonth = new Date().getMonth();
+let calSelectedDate = new Date().toISOString().slice(0, 10);
 let tempJobNotes = [];
 let tempLeadNotes = [];
 let lastQuoteText = "";
@@ -465,37 +468,8 @@ function renderOverview() {
     </div>
   `;
 
-  // Mini Calendar Card
-  const now = new Date();
-  const yr = now.getFullYear();
-  const mo = now.getMonth();
-  const dayNum = now.getDate();
-  const firstDow = new Date(yr, mo, 1).getDay();
-  const daysInMonth = new Date(yr, mo + 1, 0).getDate();
-  const eventDays = new Set();
-  [...DB.jobs.map(j => j.dueDate), ...DB.leads.map(l => l.nextFollowUp), ...DB.tasks.map(t => t.dueDate)]
-    .filter(Boolean)
-    .forEach(ds => {
-      const parts = ds.split("-");
-      if (Number(parts[0]) === yr && Number(parts[1]) === mo + 1) eventDays.add(Number(parts[2]));
-    });
-
-  let calCells = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(d => `<div class="cal-dow">${d}</div>`).join("");
-  for (let i = 0; i < firstDow; i++) calCells += `<div class="cal-cell"></div>`;
-  for (let d = 1; d <= daysInMonth; d++) {
-    const cls = ["cal-cell", d === dayNum ? "today" : "", eventDays.has(d) ? "has-dot" : ""].join(" ").trim();
-    calCells += `<div class="${cls}">${d}</div>`;
-  }
-  document.getElementById("overview-calendar").innerHTML = `
-    <div class="cal-top">
-      <div>
-        <div class="cal-day-big">${String(dayNum).padStart(2, "0")} <span style="font-size:15px; font-weight:700; color:#475569;">${now.toLocaleDateString("en-ZA", { weekday: "long" })}</span></div>
-        <div class="cal-month-sub">${now.toLocaleDateString("en-ZA", { month: "long", year: "numeric" })}</div>
-      </div>
-      <span class="badge b-progress">${dueTasks} due today</span>
-    </div>
-    <div class="cal-grid">${calCells}</div>
-  `;
+  // Interactive Mini Calendar Card
+  renderInteractiveCalendar();
 
   // 4 Glassy Bento KPI Cards (1 Accent Gradient Card for Pipeline)
   document.getElementById("overview-kpis").innerHTML = `
@@ -958,11 +932,124 @@ function renderRenewalsInto(elId, limit) {
     : `<p style="color:#64748b; font-size:13px;">No client renewals tracked yet.</p>`;
 }
 
-function openTaskModal() {
+function openTaskModal(preDate = null) {
   document.getElementById("t-title").value = "";
-  document.getElementById("t-due").value = todayStr();
+  document.getElementById("t-due").value = preDate || todayStr();
   document.getElementById("t-priority").value = "Medium";
   document.getElementById("modal-task").classList.add("open");
+}
+
+/* INTERACTIVE CALENDAR */
+function calMoveMonth(delta) {
+  calViewMonth += delta;
+  if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+  if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+  renderInteractiveCalendar();
+}
+function calGoToday() {
+  const n = new Date();
+  calViewYear = n.getFullYear();
+  calViewMonth = n.getMonth();
+  calSelectedDate = todayStr();
+  renderInteractiveCalendar();
+}
+function calSelectDate(ds) {
+  calSelectedDate = ds;
+  renderInteractiveCalendar();
+}
+
+function renderInteractiveCalendar() {
+  const el = document.getElementById("overview-calendar");
+  if (!el || !DB) return;
+  const today = todayStr();
+  const yr = calViewYear;
+  const mo = calViewMonth;
+  const firstDow = new Date(yr, mo, 1).getDay();
+  const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+  const monthLabel = new Date(yr, mo, 1).toLocaleDateString("en-ZA", { month: "long", year: "numeric" });
+
+  // Collect all dates that have jobs, leads follow-ups, tasks, or renewals
+  const eventDays = new Set();
+  [
+    ...(DB.jobs || []).map(j => j.dueDate),
+    ...(DB.leads || []).map(l => l.nextFollowUp),
+    ...(DB.tasks || []).map(t => t.dueDate),
+    ...(DB.renewals || []).map(r => r.renewalDate)
+  ].filter(Boolean).forEach(ds => {
+    const parts = ds.split("-");
+    if (Number(parts[0]) === yr && Number(parts[1]) === mo + 1) eventDays.add(Number(parts[2]));
+  });
+
+  let calCells = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(d => `<div class="cal-dow">${d}</div>`).join("");
+  for (let i = 0; i < firstDow; i++) calCells += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const cls = [
+      "cal-cell",
+      ds === today ? "today" : "",
+      ds === calSelectedDate ? "selected" : "",
+      eventDays.has(d) ? "has-dot" : ""
+    ].filter(Boolean).join(" ");
+    calCells += `<div class="${cls}" onclick="calSelectDate('${ds}')">${d}</div>`;
+  }
+
+  // Items planned for selected date
+  const selJobs = (DB.jobs || []).filter(j => j.dueDate === calSelectedDate);
+  const selLeads = (DB.leads || []).filter(l => l.nextFollowUp === calSelectedDate);
+  const selTasks = (DB.tasks || []).filter(t => t.dueDate === calSelectedDate);
+  const selRenewals = (DB.renewals || []).filter(r => r.renewalDate === calSelectedDate);
+
+  const selDateObj = new Date(calSelectedDate + "T00:00:00");
+  const selLabel = selDateObj.toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" });
+
+  const agendaRows = [
+    ...selJobs.map(j => `
+      <div class="cal-agenda-item">
+        <span>🛠️ <strong>${esc(j.title)}</strong> <span style="color:#64748b;">(${esc(j.client)})</span></span>
+        <button class="btn btn-outline btn-xs" onclick="openJobModal('${j.id}')">Open</button>
+      </div>`),
+    ...selLeads.map(l => `
+      <div class="cal-agenda-item">
+        <span>📞 Follow-up: <strong>${esc(l.company)}</strong> (${esc(l.name)})</span>
+        <button class="btn btn-outline btn-xs" onclick="openLeadModal('${l.id}')">Open</button>
+      </div>`),
+    ...selTasks.map(t => `
+      <div class="cal-agenda-item">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; flex:1; ${t.done ? "opacity:0.55; text-decoration:line-through;" : ""}">
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('${t.id}')" />
+          <span>${esc(t.title)}</span>
+        </label>
+        <span class="badge b-${(t.priority || "medium").toLowerCase()}">${esc(t.priority)}</span>
+      </div>`),
+    ...selRenewals.map(r => `
+      <div class="cal-agenda-item">
+        <span>⏰ Renewal: <strong>${esc(r.client)}</strong> — ${esc(r.item)}</span>
+      </div>`)
+  ];
+
+  el.innerHTML = `
+    <div class="cal-top">
+      <div>
+        <div class="cal-day-big" style="font-size:18px;">${monthLabel}</div>
+        <div class="cal-month-sub">Click any date to view planned items</div>
+      </div>
+      <div class="cal-nav-row">
+        <button class="cal-nav-btn" title="Previous Month" onclick="calMoveMonth(-1)">&lsaquo;</button>
+        <button class="cal-nav-btn" style="width:auto; padding:0 8px; font-size:11px;" onclick="calGoToday()">Today</button>
+        <button class="cal-nav-btn" title="Next Month" onclick="calMoveMonth(1)">&rsaquo;</button>
+      </div>
+    </div>
+    <div class="cal-grid">${calCells}</div>
+    <div class="cal-day-agenda">
+      <div class="cal-agenda-head">
+        <span>📅 Planned for ${selLabel} (${agendaRows.length})</span>
+        <button class="btn btn-outline btn-xs" onclick="openTaskModal('${calSelectedDate}')">+ Task</button>
+      </div>
+      <div class="cal-agenda-list">
+        ${agendaRows.length ? agendaRows.join("") : `<div style="font-size:11.5px; color:#94a3b8; padding:4px 2px;">Nothing planned for ${selLabel}. Click <strong>+ Task</strong> to schedule one.</div>`}
+      </div>
+    </div>
+  `;
 }
 async function saveTask() {
   const title = document.getElementById("t-title").value.trim();

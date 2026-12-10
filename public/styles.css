@@ -398,17 +398,32 @@ button { cursor: pointer; }
 }
 .cal-dow { font-weight: 700; color: #94a3b8; padding-bottom: 4px; font-size: 10px; }
 .cal-cell {
-  padding: 4px 0;
-  border-radius: 8px;
+  padding: 5px 0;
+  border-radius: 9px;
   font-weight: 600;
   color: #334155;
   position: relative;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.14s ease;
+  user-select: none;
 }
+.cal-cell.empty { cursor: default; pointer-events: none; }
+.cal-cell:not(.empty):hover { background: rgba(2, 132, 199, 0.12); color: var(--navy); }
 .cal-cell.today {
   background: linear-gradient(135deg, #0284c7, #4f46e5);
   color: #ffffff;
   font-weight: 800;
   box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+}
+.cal-cell.selected:not(.today) {
+  border-color: var(--cyan);
+  background: rgba(2, 132, 199, 0.15);
+  color: #0369a1;
+  font-weight: 800;
+}
+.cal-cell.selected.today {
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #0284c7;
 }
 .cal-cell.has-dot::after {
   content: "";
@@ -422,6 +437,55 @@ button { cursor: pointer; }
   transform: translateX(-50%);
 }
 .cal-cell.today.has-dot::after { background: #ffffff; }
+.cal-nav-row { display: flex; align-items: center; gap: 5px; }
+.cal-nav-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cal-nav-btn:hover { background: #ffffff; border-color: var(--cyan); color: var(--cyan); }
+.cal-day-agenda {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(226, 232, 240, 0.75);
+}
+.cal-agenda-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.cal-agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 125px;
+  overflow-y: auto;
+}
+.cal-agenda-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 9px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: #1e293b;
+}
+.cal-agenda-item strong { font-weight: 700; }
 
 /* BENTO KPI GRID */
 .kpi-grid {
