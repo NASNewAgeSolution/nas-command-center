@@ -1005,25 +1005,36 @@ function renderInteractiveCalendar() {
   const agendaRows = [
     ...selJobs.map(j => `
       <div class="cal-agenda-item">
-        <span>🛠️ <strong>${esc(j.title)}</strong> <span style="color:#64748b;">(${esc(j.client)})</span></span>
+        <div class="cal-agenda-text">
+          <div class="cal-agenda-title">🛠️ ${esc(j.title)}</div>
+          <div class="cal-agenda-sub">${esc(j.client)} &bull; ${esc(j.status)} (${j.progress || 0}%)</div>
+        </div>
         <button class="btn btn-outline btn-xs" onclick="openJobModal('${j.id}')">Open</button>
       </div>`),
     ...selLeads.map(l => `
-      <div class="cal-agenda-item">
-        <span>📞 Follow-up: <strong>${esc(l.company)}</strong> (${esc(l.name)})</span>
+      <div class="cal-agenda-item is-lead">
+        <div class="cal-agenda-text">
+          <div class="cal-agenda-title">📞 ${esc(l.company)}</div>
+          <div class="cal-agenda-sub">Follow-up with ${esc(l.name)} &bull; ${esc(l.status)}</div>
+        </div>
         <button class="btn btn-outline btn-xs" onclick="openLeadModal('${l.id}')">Open</button>
       </div>`),
     ...selTasks.map(t => `
-      <div class="cal-agenda-item">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; flex:1; ${t.done ? "opacity:0.55; text-decoration:line-through;" : ""}">
+      <div class="cal-agenda-item is-task">
+        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; flex:1; min-width:0; ${t.done ? "opacity:0.55; text-decoration:line-through;" : ""}">
           <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('${t.id}')" />
-          <span>${esc(t.title)}</span>
+          <div class="cal-agenda-text">
+            <div class="cal-agenda-title">${esc(t.title)}</div>
+          </div>
         </label>
         <span class="badge b-${(t.priority || "medium").toLowerCase()}">${esc(t.priority)}</span>
       </div>`),
     ...selRenewals.map(r => `
-      <div class="cal-agenda-item">
-        <span>⏰ Renewal: <strong>${esc(r.client)}</strong> — ${esc(r.item)}</span>
+      <div class="cal-agenda-item is-renewal">
+        <div class="cal-agenda-text">
+          <div class="cal-agenda-title">⏰ ${esc(r.client)}</div>
+          <div class="cal-agenda-sub">${esc(r.item)}</div>
+        </div>
       </div>`)
   ];
 
@@ -1031,22 +1042,22 @@ function renderInteractiveCalendar() {
     <div class="cal-top">
       <div>
         <div class="cal-day-big" style="font-size:18px;">${monthLabel}</div>
-        <div class="cal-month-sub">Click any date to view planned items</div>
+        <div class="cal-month-sub">Tap a date to inspect schedule</div>
       </div>
       <div class="cal-nav-row">
         <button class="cal-nav-btn" title="Previous Month" onclick="calMoveMonth(-1)">&lsaquo;</button>
-        <button class="cal-nav-btn" style="width:auto; padding:0 8px; font-size:11px;" onclick="calGoToday()">Today</button>
+        <button class="cal-nav-btn cal-today-btn" onclick="calGoToday()">Today</button>
         <button class="cal-nav-btn" title="Next Month" onclick="calMoveMonth(1)">&rsaquo;</button>
       </div>
     </div>
     <div class="cal-grid">${calCells}</div>
     <div class="cal-day-agenda">
       <div class="cal-agenda-head">
-        <span>📅 Planned for ${selLabel} (${agendaRows.length})</span>
-        <button class="btn btn-outline btn-xs" onclick="openTaskModal('${calSelectedDate}')">+ Task</button>
+        <span class="cal-agenda-date-pill">📅 ${selLabel} &bull; ${agendaRows.length} item${agendaRows.length === 1 ? "" : "s"}</span>
+        <button class="btn btn-primary btn-xs" onclick="openTaskModal('${calSelectedDate}')">+ Task</button>
       </div>
       <div class="cal-agenda-list">
-        ${agendaRows.length ? agendaRows.join("") : `<div style="font-size:11.5px; color:#94a3b8; padding:4px 2px;">Nothing planned for ${selLabel}. Click <strong>+ Task</strong> to schedule one.</div>`}
+        ${agendaRows.length ? agendaRows.join("") : `<div style="font-size:11.5px; color:#64748b; padding:4px 2px;">Nothing planned for ${selLabel}. Tap <strong>+ Task</strong> to schedule one.</div>`}
       </div>
     </div>
   `;

@@ -417,10 +417,11 @@ button { cursor: pointer; }
   box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
 }
 .cal-cell.selected:not(.today) {
-  border-color: var(--cyan);
-  background: rgba(2, 132, 199, 0.15);
+  border-color: #0284c7;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(79, 70, 229, 0.14));
   color: #0369a1;
   font-weight: 800;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22);
 }
 .cal-cell.selected.today {
   box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #0284c7;
@@ -437,55 +438,94 @@ button { cursor: pointer; }
   transform: translateX(-50%);
 }
 .cal-cell.today.has-dot::after { background: #ffffff; }
-.cal-nav-row { display: flex; align-items: center; gap: 5px; }
+.cal-nav-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  padding: 3px;
+}
 .cal-nav-btn {
   width: 26px;
   height: 26px;
-  border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
   color: var(--navy);
   font-weight: 800;
   font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease;
 }
-.cal-nav-btn:hover { background: #ffffff; border-color: var(--cyan); color: var(--cyan); }
+.cal-nav-btn.cal-today-btn {
+  width: auto;
+  padding: 0 11px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.cal-nav-btn:hover {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+}
 .cal-day-agenda {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid rgba(226, 232, 240, 0.75);
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 15px;
 }
 .cal-agenda-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 11.5px;
   font-weight: 800;
   color: var(--navy);
 }
+.cal-agenda-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
 .cal-agenda-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  max-height: 125px;
+  gap: 6px;
+  max-height: 150px;
   overflow-y: auto;
 }
 .cal-agenda-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  border-radius: 9px;
-  padding: 5px 8px;
-  font-size: 11.5px;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-left: 3px solid #0284c7;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11.8px;
   color: #1e293b;
 }
-.cal-agenda-item strong { font-weight: 700; }
+.cal-agenda-item.is-lead { border-left-color: #4f46e5; }
+.cal-agenda-item.is-task { border-left-color: #059669; }
+.cal-agenda-item.is-renewal { border-left-color: #d97706; }
+.cal-agenda-text { min-width: 0; flex: 1; }
+.cal-agenda-title { font-weight: 700; color: var(--navy); line-height: 1.25; }
+.cal-agenda-sub { font-size: 10.8px; color: #64748b; }
 
 /* BENTO KPI GRID */
 .kpi-grid {
