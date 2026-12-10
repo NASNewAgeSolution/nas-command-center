@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAS Command Center — New Age Solutions Operations &amp; CRM</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <img src="/nas-logo.png?v=2" alt="New Age Solutions" />
+    <h2>NAS Command Center</h2>
+    <p id="login-subtitle">Daily Operations, Client CRM &amp; Quick-Quote Portal</p>
+
+    <!-- Cloud Mode (Supabase Email + Password) -->
+    <div id="login-cloud-fields" style="display:none;">
+      <input type="email" id="login-email" placeholder="Email Address" style="width:100%; padding:12px 14px; border:1.5px solid rgba(148,163,184,0.45); border-radius:14px; font-size:14px; margin-bottom:10px; background:rgba(255,255,255,0.9);" />
+      <input type="password" id="login-password" placeholder="Password" style="letter-spacing:normal; text-align:left; font-size:14px;" onkeydown="if(event.key==='Enter') handleLogin()" />
+    </div>
+
+    <!-- Local Mode (PIN) -->
+    <div id="login-local-fields">
+      <input type="password" id="login-pin" placeholder="Enter Access PIN" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <label class="login-remember">
+        <input type="checkbox" id="login-remember" checked /> Keep me signed in on this PC
+      </label>
+    </div>
+
+    <div class="login-error" id="login-error"></div>
+    <button class="btn btn-primary" id="login-submit-btn" style="width:100%; justify-content:center; padding:11px;" onclick="handleLogin()">Sign In to Dashboard</button>
+    <div class="login-hint" id="login-hint">Default PIN: <strong>NAS2026</strong> (changeable in Settings)</div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell" id="app-shell" style="display:none;">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="/nas-logo.png?v=2" alt="NAS New Age Solutions" />
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Daily Operations</div>
+      <button class="nav-btn active" data-view="overview" onclick="switchView('overview')">
+        <span>📊 Daily Overview</span>
+      </button>
+      <button class="nav-btn" data-view="jobs" onclick="switchView('jobs')">
+        <span>🛠️ Jobs &amp; Projects</span>
+        <span class="nav-badge" id="badge-jobs">0</span>
+      </button>
+      <button class="nav-btn" data-view="leads" onclick="switchView('leads')">
+        <span>👥 Leads &amp; Clients CRM</span>
+        <span class="nav-badge" id="badge-leads">0</span>
+      </button>
+      <button class="nav-btn" data-view="tasks" onclick="switchView('tasks')">
+        <span>✅ Tasks &amp; Renewals</span>
+        <span class="nav-badge" id="badge-tasks">0</span>
+      </button>
+
+      <div class="nav-group-label">Sales &amp; Pricing Tools</div>
+      <button class="nav-btn" data-view="quote" onclick="switchView('quote')">
+        <span>⚡ Phone Quote Estimator</span>
+      </button>
+      <button class="nav-btn" data-view="pricing" onclick="switchView('pricing')">
+        <span>📋 Pricing &amp; Scope Guide</span>
+      </button>
+      <button class="nav-btn" data-view="documents" onclick="switchView('documents')">
+        <span>📁 Document Center</span>
+        <span class="nav-badge" id="badge-docs">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-row">
+        <button class="btn-sidebar-sm" onclick="exportBackup()">💾 Backup JSON</button>
+        <button class="btn-sidebar-sm" onclick="openSettingsModal()">⚙ Settings</button>
+      </div>
+      <button class="btn-sidebar-sm" onclick="handleLogout()">🔒 Lock / Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="topbar-heading">Daily Overview</h1>
+        <span id="topbar-date">Loading...</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="openTaskModal()">+ Quick Task</button>
+        <button class="btn btn-indigo btn-sm" onclick="openLeadModal()">+ New Lead</button>
+        <button class="btn btn-primary btn-sm" onclick="openJobModal()">+ Log Job</button>
+        <button class="btn btn-green btn-sm" onclick="switchView('quote')">⚡ Phone Quote</button>
+      </div>
+    </header>
+
+    <div class="view-wrap">
+      <!-- 1. OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <!-- Bento Hero + Mini Calendar Row -->
+        <div class="bento-hero-row">
+          <div class="hero-glass-banner" id="overview-hero"></div>
+          <div class="calendar-card" id="overview-calendar"></div>
+        </div>
+
+        <!-- 4 Glassy Bento KPI Cards -->
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <!-- Pipeline & Revenue Visuals + Active Jobs -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🔥 Active &amp; Outstanding Jobs</h3>
+              <button class="btn btn-outline btn-xs" onclick="switchView('jobs')">View All &rarr;</button>
+            </div>
+            <div class="panel-body" id="overview-jobs"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>📈 Pipeline &amp; Job Breakdown</h3>
+              <button class="btn btn-outline btn-xs" onclick="switchView('leads')">Open CRM &rarr;</button>
+            </div>
+            <div class="panel-body" id="overview-charts"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>📞 Leads Needing Follow-Up / Outreach</h3>
+              <button class="btn btn-outline btn-xs" onclick="openLeadModal()">+ New Lead</button>
+            </div>
+            <div class="panel-body" id="overview-leads"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>✅ Today's Tasks &amp; Upcoming Renewals</h3>
+              <button class="btn btn-outline btn-xs" onclick="openTaskModal()">+ Add Task</button>
+            </div>
+            <div class="panel-body" id="overview-tasks"></div>
+            <div style="padding:0 20px 16px; border-top:1px solid rgba(226,232,240,0.65); padding-top:12px;">
+              <div style="font-size:11.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">⏰ Expiring Renewals</div>
+              <div id="overview-renewals"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. JOBS & PROJECTS -->
+      <section class="view" id="view-jobs">
+        <div class="filter-bar">
+          <div class="pill-group" id="job-status-pills"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" class="search-input" id="job-search" placeholder="Search job, client or notes..." oninput="renderJobs()" />
+            <button class="btn btn-outline btn-sm" onclick="exportJobsCSV()">⬇ CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="openJobModal()">+ Log New Job</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job / Project</th>
+                  <th>Client</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Progress</th>
+                  <th>Due Date</th>
+                  <th>Value (ZAR)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="jobs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LEADS & CRM -->
+      <section class="view" id="view-leads">
+        <div class="filter-bar">
+          <div class="pill-group" id="lead-status-pills"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" class="search-input" id="lead-search" placeholder="Search company, contact, industry..." oninput="renderLeads()" />
+            <button class="btn btn-outline btn-sm" onclick="exportLeadsCSV()">⬇ CSV</button>
+            <button class="btn btn-indigo btn-sm" onclick="openLeadModal()">+ Add Lead / Client</button>
+          </div>
+        </div>
+        <div class="lead-grid" id="leads-grid"></div>
+      </section>
+
+      <!-- 4. TASKS & RENEWALS -->
+      <section class="view" id="view-tasks">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>✅ Daily Tasks &amp; Follow-Ups</h3>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-xs" onclick="clearCompletedTasks()">Clear Done</button>
+                <button class="btn btn-primary btn-xs" onclick="openTaskModal()">+ Add Task</button>
+              </div>
+            </div>
+            <div class="panel-body" id="tasks-full-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>⏰ Client Renewals &amp; Expiry Tracker</h3>
+              <button class="btn btn-primary btn-xs" onclick="openRenewalModal()">+ Add Renewal</button>
+            </div>
+            <div class="panel-body" id="renewals-full-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PHONE QUOTE ESTIMATOR -->
+      <section class="view" id="view-quote">
+        <div class="quote-layout">
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>📞 Live Phone Quote Builder (IT + Cyber + Web)</h3>
+                <button class="btn btn-outline btn-xs" onclick="resetQuote()">Reset</button>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label>Client / Company Name (optional)</label>
+                    <input type="text" id="q-client" placeholder="e.g. Vdm Attorneys" oninput="calcQuote()" />
+                  </div>
+                  <div class="form-field">
+                    <label>Number of Users / Devices</label>
+                    <input type="number" id="q-users" value="10" min="1" max="500" oninput="calcQuote()" />
+                  </div>
+                  <div class="form-field">
+                    <label>Standalone IT Management Plan</label>
+                    <select id="q-it" onchange="calcQuote()">
+                      <option value="none">None (No Monthly IT Plan)</option>
+                      <option value="essential">NAS IT Essential — R349 / user / mo</option>
+                      <option value="business" selected>NAS IT Business — R549 / user / mo (Popular)</option>
+                      <option value="complete">NAS IT Complete — R849 / user / mo (Priority)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>Cyber Resilience Plan (Backup + Security)</label>
+                    <select id="q-cyber" onchange="calcQuote()">
+                      <option value="none">None (No Cyber Plan)</option>
+                      <option value="essential">NAS Essential Cyber — R699 / user / mo</option>
+                      <option value="secure" selected>NAS Business Secure — R999 / user / mo (Recommended)</option>
+                      <option value="complete">NAS Complete Cyber — R1,499 / user / mo</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label>Monthly Website Management Add-On</label>
+                    <select id="q-web" onchange="calcQuote()">
+                      <option value="none">None</option>
+                      <option value="essential">Web Essential — R795 / mo (Up to 1 hr)</option>
+                      <option value="growth">Web Business Growth — R1,750 / mo (2 hrs)</option>
+                      <option value="ecom">Web E-Commerce / Custom — R3,450 / mo (4–5 hrs)</option>
+                    </select>
+                  </div>
+                  <div class="form-field" style="justify-content:center; padding-top:16px;">
+                    <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+                      <input type="checkbox" id="q-vol" onchange="calcQuote()" /> Apply 10% Volume Discount (25+ Users)
+                    </label>
+                    <label style="display:flex; align-items:center; gap:7px; cursor:pointer; margin-top:6px;">
+                      <input type="checkbox" id="q-onboard" onchange="calcQuote()" /> Include 50% Once-Off Onboarding Fee
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>🛠️ Once-Off / Ad-Hoc Tasks &amp; Call-Outs</h3>
+                <span style="font-size:12px; color:#64748b;">Set quantity to add to estimate</span>
+              </div>
+              <div class="panel-body" id="quote-addons-list"></div>
+            </div>
+          </div>
+
+          <div class="quote-sticky">
+            <h3>⚡ Instant Client Estimate</h3>
+            <div id="quote-breakdown"></div>
+            <div class="quote-total-box" id="quote-totals"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+              <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="copyQuoteText()">📋 Copy WhatsApp / Email Quote</button>
+              <button class="btn btn-green" onclick="saveQuoteAsJob()">+ Log as Job</button>
+            </div>
+            <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:11px 13px; font-size:12px;">
+              <div style="font-weight:700; color:#38bdf8; margin-bottom:5px;">Quick Phone Scope Check:</div>
+              <div id="quote-scope-summary" style="color:#cbd5e1; line-height:1.5;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PRICING & SCOPE REFERENCE -->
+      <section class="view" id="view-pricing">
+        <div class="filter-bar">
+          <div class="pill-group" id="pricing-tabs">
+            <button class="pill active" onclick="switchPricingTab('it', this)">🛠️ IT Management Plans</button>
+            <button class="pill" onclick="switchPricingTab('cyber', this)">🛡️ Cyber Resilience Plans</button>
+            <button class="pill" onclick="switchPricingTab('adhoc', this)">⚡ Ad-Hoc, Tasks &amp; Call-Outs</button>
+            <button class="pill" onclick="switchPricingTab('web', this)">🌐 Website Management</button>
+          </div>
+        </div>
+        <div id="pricing-content"></div>
+      </section>
+
+      <!-- 7. DOCUMENT CENTER -->
+      <section class="view" id="view-documents">
+        <div class="dropzone" id="doc-dropzone" onclick="openDocModal()"
+             ondragover="event.preventDefault(); this.classList.add('dragover');"
+             ondragleave="this.classList.remove('dragover');"
+             ondrop="handleDocDrop(event)">
+          <div style="font-size:24px; margin-bottom:4px;">📂</div>
+          <div style="font-weight:800; color:#0f172a; font-size:14.5px;">Drag &amp; Drop PDFs, Sales Decks, Presentations or Proposals Here</div>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;">Or click anywhere in this box to upload a file to your NAS Document Center (PDF, PPTX, DOCX, XLSX, Images)</div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="pill-group" id="doc-cat-pills"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" class="search-input" id="doc-search" placeholder="Search document title, filename or notes..." oninput="renderDocuments()" />
+            <button class="btn btn-primary btn-sm" onclick="openDocModal()">+ Upload Document</button>
+          </div>
+        </div>
+
+        <div class="doc-grid" id="doc-grid"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: JOB -->
+<div class="modal-backdrop" id="modal-job">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-job-title">Log New Job / Project</h3>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('modal-job')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="j-id" />
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Job / Project Title *</label>
+          <input type="text" id="j-title" placeholder="e.g. New Employee Laptop Setup + Win 11 Upgrade" />
+        </div>
+        <div class="form-field">
+          <label>Client / Company *</label>
+          <input type="text" id="j-client" placeholder="e.g. Apex Legal Inc." />
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="j-category">
+            <option>IT Management</option>
+            <option>Cyber Resilience</option>
+            <option>Ad-Hoc / Once-Off</option>
+            <option>Website Care</option>
+            <option>IT Project</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select id="j-status">
+            <option>Pending</option>
+            <option>In Progress</option>
+            <option>Waiting on Client</option>
+            <option>Completed</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Priority</label>
+          <select id="j-priority">
+            <option>Urgent</option>
+            <option>High</option>
+            <option selected>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Due Date</label>
+          <input type="date" id="j-due" />
+        </div>
+        <div class="form-field">
+          <label>Estimated Value (ZAR, Excl. VAT)</label>
+          <input type="number" id="j-value" placeholder="0" min="0" />
+        </div>
+        <div class="form-field full">
+          <label>Progress: <span id="j-prog-label">0%</span></label>
+          <input type="range" id="j-progress" min="0" max="100" step="5" value="0" oninput="document.getElementById('j-prog-label').textContent=this.value+'%'" />
+        </div>
+      </div>
+
+      <div id="j-notes-section" style="margin-top:8px;">
+        <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:5px;">Timestamped Progress Notes</label>
+        <div class="notes-log" id="j-notes-log"></div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="j-new-note" placeholder="Add a progress update or note..." style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px;" onkeydown="if(event.key==='Enter') addTempNote('job')" />
+          <button class="btn btn-outline btn-sm" type="button" onclick="addTempNote('job')">+ Add Note</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" id="j-delete-btn" style="margin-right:auto; display:none;" onclick="deleteCurrentJob()">Delete Job</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-job')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveJob()">Save Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LEAD / CLIENT -->
+<div class="modal-backdrop" id="modal-lead">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-lead-title">Add New Lead / Client</h3>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('modal-lead')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="l-id" />
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Contact Person *</label>
+          <input type="text" id="l-name" placeholder="e.g. Johan van der Merwe" />
+        </div>
+        <div class="form-field">
+          <label>Company Name *</label>
+          <input type="text" id="l-company" placeholder="e.g. Vdm Attorneys" />
+        </div>
+        <div class="form-field">
+          <label>Company Type / Industry</label>
+          <input type="text" id="l-type" placeholder="e.g. Legal, Accounting, Medical, Logistics" />
+        </div>
+        <div class="form-field">
+          <label>Pipeline Status</label>
+          <select id="l-status">
+            <option>To Reach Out</option>
+            <option>Reached Out</option>
+            <option>Interested</option>
+            <option>Won / Active Client</option>
+            <option>Not Interested</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" id="l-email" placeholder="name@company.co.za" />
+        </div>
+        <div class="form-field">
+          <label>Phone / WhatsApp Number</label>
+          <input type="text" id="l-phone" placeholder="082 555 1234" />
+        </div>
+        <div class="form-field">
+          <label>Number of Users / Devices</label>
+          <input type="number" id="l-users" value="5" min="1" />
+        </div>
+        <div class="form-field">
+          <label>Next Follow-Up Date</label>
+          <input type="date" id="l-followup" />
+        </div>
+        <div class="form-field full">
+          <label>Estimated Monthly / Deal Value (ZAR, Excl. VAT)</label>
+          <input type="number" id="l-value" placeholder="e.g. 5500" min="0" />
+        </div>
+        <div class="form-field full">
+          <label>Interested In (Select all that apply)</label>
+          <div class="checkbox-grid" id="l-interests-grid">
+            <label><input type="checkbox" value="NAS IT Essential" /> NAS IT Essential (R349)</label>
+            <label><input type="checkbox" value="NAS IT Business" /> NAS IT Business (R549)</label>
+            <label><input type="checkbox" value="NAS IT Complete" /> NAS IT Complete (R849)</label>
+            <label><input type="checkbox" value="NAS Essential (Cyber)" /> Cyber Essential (R699)</label>
+            <label><input type="checkbox" value="NAS Business Secure" /> Cyber Business Secure (R999)</label>
+            <label><input type="checkbox" value="NAS Complete (Cyber)" /> Cyber Complete (R1,499)</label>
+            <label><input type="checkbox" value="Website Care" /> Website Management</label>
+            <label><input type="checkbox" value="Ad-Hoc / Once-Off" /> Ad-Hoc / Once-Off Tasks</label>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:5px;">Call / Outreach Notes Log</label>
+        <div class="notes-log" id="l-notes-log"></div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="l-new-note" placeholder="Log a call summary, email sent, or client feedback..." style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px;" onkeydown="if(event.key==='Enter') addTempNote('lead')" />
+          <button class="btn btn-outline btn-sm" type="button" onclick="addTempNote('lead')">+ Add Note</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" id="l-delete-btn" style="margin-right:auto; display:none;" onclick="deleteCurrentLead()">Delete Lead</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-lead')">Cancel</button>
+      <button class="btn btn-indigo btn-sm" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TASK -->
+<div class="modal-backdrop" id="modal-task">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>Add Daily Task / Follow-Up</h3>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('modal-task')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>Task Description *</label>
+        <input type="text" id="t-title" placeholder="e.g. Follow up on M365 quote with Apex Legal" />
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Due Date</label>
+          <input type="date" id="t-due" />
+        </div>
+        <div class="form-field">
+          <label>Priority</label>
+          <select id="t-priority">
+            <option>High</option>
+            <option selected>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-task')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RENEWAL -->
+<div class="modal-backdrop" id="modal-renewal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3>Add Client Renewal / Expiry</h3>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('modal-renewal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Client / Company *</label>
+          <input type="text" id="r-client" placeholder="e.g. ProBuild Engineering" />
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="r-type">
+            <option>Domain / SSL</option>
+            <option>M365 Licences</option>
+            <option>Web Hosting</option>
+            <option>Acronis / Backup</option>
+            <option>Hardware Warranty</option>
+            <option>Other Subscription</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>Item / Service *</label>
+          <input type="text" id="r-item" placeholder="e.g. company.co.za domain & SSL" />
+        </div>
+        <div class="form-field">
+          <label>Renewal / Expiry Date *</label>
+          <input type="date" id="r-date" />
+        </div>
+        <div class="form-field">
+          <label>Notes</label>
+          <input type="text" id="r-notes" placeholder="e.g. Confirm seat count" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-renewal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveRenewal()">Save Renewal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SETTINGS -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>Dashboard Settings &amp; Data</h3>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('modal-settings')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>Your Name</label>
+        <input type="text" id="s-owner" />
+      </div>
+      <div class="form-field">
+        <label>Change Access PIN</label>
+        <input type="text" id="s-pin" placeholder="e.g. NAS2026" />
+      </div>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇ Download JSON Backup</button>
+        <label class="btn btn-outline btn-sm" style="margin:0;">
+          ⬆ Import JSON Backup
+          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-settings')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: UPLOAD DOCUMENT -->
+<div class="modal-backdrop" id="modal-doc">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h3>Upload Document to NAS Library</h3>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('modal-doc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>Select File * (PDF, PPTX, DOCX, XLSX, PNG/JPG)</label>
+        <input type="file" id="d-file" onchange="autoFillDocTitle()" />
+      </div>
+      <div class="form-field">
+        <label>Document Title *</label>
+        <input type="text" id="d-title" placeholder="e.g. NAS Executive Sales Deck 2026" />
+      </div>
+      <div class="form-field">
+        <label>Category</label>
+        <select id="d-category">
+          <option>Rate Cards &amp; Packages</option>
+          <option>Sales Decks &amp; Presentations</option>
+          <option>Proposals &amp; Quotes</option>
+          <option>Contracts &amp; SLAs</option>
+          <option>Technical &amp; SOPs</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Notes / Description</label>
+        <textarea id="d-notes" rows="2" placeholder="Optional quick description so you can find it fast during a call..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-doc')">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="d-upload-btn" onclick="uploadDocument()">⬆ Upload &amp; Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/app.js?v=3"></script>
+</body>
+</html>
