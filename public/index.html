@@ -6,7 +6,7 @@
   <title>NAS Command Center — New Age Solutions Operations &amp; CRM</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -39,10 +39,12 @@
 </div>
 
 <!-- APP SHELL -->
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileMenu()"></div>
 <div class="app-shell" id="app-shell" style="display:none;">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <img src="/nas-logo.png?v=2" alt="NAS New Age Solutions" />
+      <button class="mobile-close-btn" aria-label="Close Menu" onclick="closeMobileMenu()">✕</button>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-group-label">Daily Operations</div>
@@ -86,15 +88,18 @@
 
   <main class="main">
     <header class="topbar">
-      <div class="topbar-title">
-        <h1 id="topbar-heading">Daily Overview</h1>
-        <span id="topbar-date">Loading...</span>
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" aria-label="Open Menu" onclick="toggleMobileMenu()">☰</button>
+        <div class="topbar-title">
+          <h1 id="topbar-heading">Daily Overview</h1>
+          <span id="topbar-date">Loading...</span>
+        </div>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-outline btn-sm" onclick="openTaskModal()">+ Quick Task</button>
-        <button class="btn btn-indigo btn-sm" onclick="openLeadModal()">+ New Lead</button>
-        <button class="btn btn-primary btn-sm" onclick="openJobModal()">+ Log Job</button>
-        <button class="btn btn-green btn-sm" onclick="switchView('quote')">⚡ Phone Quote</button>
+        <button class="btn btn-outline btn-sm" onclick="openTaskModal()">+ Task</button>
+        <button class="btn btn-indigo btn-sm" onclick="openLeadModal()">+ Lead</button>
+        <button class="btn btn-primary btn-sm" onclick="openJobModal()">+ Job</button>
+        <button class="btn btn-green btn-sm" onclick="switchView('quote')">⚡ Quote</button>
       </div>
     </header>
 
@@ -342,6 +347,25 @@
     </div>
   </main>
 </div>
+
+<!-- MOBILE FLOATING GLASS BOTTOM NAVIGATION -->
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+  <button class="mbn-btn active" data-view="overview" onclick="switchView('overview')">
+    <span class="mbn-ico">📊</span><span>Home</span>
+  </button>
+  <button class="mbn-btn" data-view="jobs" onclick="switchView('jobs')">
+    <span class="mbn-ico">🛠️</span><span>Jobs</span>
+  </button>
+  <button class="mbn-btn" data-view="leads" onclick="switchView('leads')">
+    <span class="mbn-ico">👥</span><span>CRM</span>
+  </button>
+  <button class="mbn-btn" data-view="quote" onclick="switchView('quote')">
+    <span class="mbn-ico">⚡</span><span>Quote</span>
+  </button>
+  <button class="mbn-btn" data-view="documents" onclick="switchView('documents')">
+    <span class="mbn-ico">📁</span><span>Docs</span>
+  </button>
+</nav>
 
 <!-- MODAL: JOB -->
 <div class="modal-backdrop" id="modal-job">
@@ -654,6 +678,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=4"></script>
 </body>
 </html>

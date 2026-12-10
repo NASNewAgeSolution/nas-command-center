@@ -867,3 +867,211 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.65); }
 .doc-notes { font-size: 12.2px; color: #475569; line-height: 1.45; flex: 1; }
 .doc-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(226, 232, 240, 0.65); }
 
+/* MOBILE NAVIGATION ELEMENTS (HIDDEN ON DESKTOP) */
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mobile-menu-btn,
+.mobile-close-btn,
+.sidebar-backdrop,
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* RESPONSIVE TABLET & MOBILE (<= 900px) */
+@media (max-width: 900px) {
+  body { font-size: 13.5px; overflow-x: clip; background-attachment: scroll; }
+  .app-shell {
+    padding: 10px 10px 88px 10px;
+    gap: 0;
+    display: block !important;
+  }
+
+  /* Slide-out Glass Drawer */
+  .sidebar {
+    position: fixed;
+    top: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: 272px;
+    max-width: calc(100vw - 44px);
+    height: auto;
+    z-index: 1200;
+    transform: translateX(-115%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
+    z-index: 1100;
+  }
+  .sidebar-brand {
+    justify-content: space-between;
+    padding: 14px 14px;
+  }
+  .sidebar-brand img { height: 32px; }
+  .mobile-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  /* Compact Mobile Topbar */
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--navy);
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .topbar-title { min-width: 0; flex: 1; overflow: hidden; }
+  .topbar-title h1 { font-size: 17px; }
+  .topbar-title span {
+    font-size: 11.2px;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .topbar-actions .btn {
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  /* Hero & Calendar Stack */
+  .hero-glass-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 18px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+  .hero-glass-banner h2 { font-size: 19px; }
+  .hero-mini-stats { gap: 16px; margin-bottom: 14px; }
+  .hero-mini-stat .hms-val { font-size: 19px; }
+  .ring-wrap { width: 106px; height: 106px; align-self: center; }
+  .ring-wrap svg { width: 96px; height: 96px; }
+  .ring-pct { font-size: 20px; }
+
+  .calendar-card { padding: 15px 16px; border-radius: 20px; }
+  .cal-day-big { font-size: 22px; }
+
+  /* Bento KPIs 2x2 */
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi-card { padding: 14px 14px; border-radius: 18px; }
+  .kpi-value { font-size: 21px; }
+  .kpi-label { font-size: 11.5px; }
+
+  /* Panels & Lists */
+  .panel { border-radius: 18px; margin-bottom: 12px; }
+  .panel-head { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+  .panel-body { padding: 12px 14px; }
+  .queue-item { flex-direction: column; align-items: flex-start; gap: 7px; }
+
+  /* CRM Lead Cards & Document Cards 1-column full width */
+  .lead-grid, .doc-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lead-card, .doc-card { padding: 15px 15px; border-radius: 18px; }
+  .lead-meta { grid-template-columns: 1fr; gap: 5px; word-break: break-word; }
+  .lead-top { flex-wrap: wrap; }
+
+  /* Filter Bar & Search */
+  .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .filter-bar > div:last-child { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .pill { flex-shrink: 0; font-size: 12px; padding: 6px 12px; }
+  .search-input { min-width: 0; width: 100%; flex: 1 1 100%; }
+
+  /* Phone Quote Calculator */
+  .quote-layout { grid-template-columns: minmax(0, 1fr); }
+  .quote-layout > * { min-width: 0; max-width: 100%; }
+  .quote-sticky { position: static; padding: 18px 16px; border-radius: 20px; }
+  .quote-big { font-size: 22px; }
+  .addon-row { font-size: 12.5px; }
+
+  /* Forms & Modals */
+  .form-grid, .checkbox-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .form-field { min-width: 0; max-width: 100%; }
+  .modal-backdrop { padding: 10px; align-items: flex-end; }
+  .modal { border-radius: 20px; max-height: 92vh; }
+  .modal-head, .modal-body, .modal-foot { padding: 14px 16px; }
+  .form-field input, .form-field select, .form-field textarea { font-size: 16px; padding: 10px 12px; width: 100%; max-width: 100%; }
+
+  /* Floating Glass Bottom Navigation Bar */
+  .mobile-bottom-nav.ready {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: calc(100% - 20px);
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    padding: 6px 6px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.38);
+    z-index: 9999;
+  }
+  .mbn-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 14px;
+    transition: all 0.18s;
+  }
+  .mbn-ico { font-size: 16px; line-height: 1; }
+  .mbn-btn.active {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+  }
+  .toast { bottom: 82px; left: 14px; right: 14px; text-align: center; }
+}
+

@@ -344,11 +344,15 @@ async function handleLogout() {
     document.getElementById("login-pin").value = "";
   }
   document.getElementById("app-shell").style.display = "none";
+  const mbn = document.getElementById("mobile-bottom-nav");
+  if (mbn) mbn.classList.remove("ready");
   document.getElementById("login-screen").style.display = "flex";
 }
 function unlockApp() {
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("app-shell").style.display = "flex";
+  const mbn = document.getElementById("mobile-bottom-nav");
+  if (mbn) mbn.classList.add("ready");
   const d = new Date();
   document.getElementById("topbar-date").textContent =
     d.toLocaleDateString("en-ZA", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) +
@@ -369,11 +373,23 @@ const VIEW_TITLES = {
   pricing: "NAS Pricing & Scope Reference",
   documents: "NAS Document Center"
 };
+function toggleMobileMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebar-backdrop").classList.toggle("open");
+}
+function closeMobileMenu() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar-backdrop").classList.remove("open");
+}
+
 function switchView(id) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById("view-" + id).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+  document.querySelectorAll(".mbn-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
   document.getElementById("topbar-heading").textContent = VIEW_TITLES[id] || "NAS Dashboard";
+  closeMobileMenu();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderAll() {
