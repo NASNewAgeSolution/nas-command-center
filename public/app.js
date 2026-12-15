@@ -1391,7 +1391,14 @@ function switchPricingTab(tab, btn) {
 function openSettingsModal() {
   document.getElementById("s-owner").value = (DB.settings && DB.settings.ownerName) || "";
   document.getElementById("s-pin").value = (DB.settings && DB.settings.pin) || "NAS2026";
+  const wh = document.getElementById("s-webhook-url");
+  if (wh) wh.value = window.location.origin + "/api/leads/webhook";
   document.getElementById("modal-settings").classList.add("open");
+}
+function copyWebhookUrl() {
+  const wh = document.getElementById("s-webhook-url");
+  if (!wh) return;
+  navigator.clipboard.writeText(wh.value).then(() => showToast("Webhook URL copied!"));
 }
 async function saveSettings() {
   DB.settings.ownerName = document.getElementById("s-owner").value.trim() || "NAS Admin";

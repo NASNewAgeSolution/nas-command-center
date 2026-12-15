@@ -27,3 +27,31 @@
    - `SUPABASE_ANON_KEY` = your Supabase `anon` public key
 3. Leave Framework Preset as **Other** and click **Deploy**.
 4. Open your live Vercel URL, sign in with your Supabase email & password, and upload your 4 NAS PDFs + sales decks into the **Document Center**!
+
+---
+
+## Step 4: Connect Your Automated Hot-Lead Machine (Webhook)
+Your CRM includes a secure webhook at **`POST https://YOUR_VERCEL_URL/api/leads/webhook`** that automatically creates a new lead + a High-Priority Today's Task whenever a hot lead arrives from **Make.com, Zapier, Apollo.io, LinkedIn/Facebook Lead Ads, or `newagesolution.co.za`**.
+
+1. In **Vercel → Project Settings → Environment Variables**, add two variables and **Redeploy**:
+   - `SUPABASE_SERVICE_ROLE_KEY` = your Supabase **Secret / `service_role` key** (from Supabase → Project Settings → API Keys)
+   - `NAS_WEBHOOK_SECRET` = any strong random password you invent (e.g. `nas_hot_leads_2026_secret`)
+2. In **Make.com / Zapier / n8n**, add an **HTTP POST Request** module:
+   - **URL:** `https://YOUR_VERCEL_URL/api/leads/webhook`
+   - **Header:** `x-nas-webhook-secret`: `<your NAS_WEBHOOK_SECRET>`
+   - **Header:** `Content-Type`: `application/json`
+   - **JSON Body:**
+     ```json
+     {
+       "name": "Decision Maker Name",
+       "company": "Company Name",
+       "companyType": "Legal / Accounting / Medical",
+       "email": "director@company.co.za",
+       "phone": "082 555 1234",
+       "users": 15,
+       "interests": ["NAS Business Secure", "NAS IT Business"],
+       "source": "LinkedIn Lead Ad / Apollo Intent",
+       "notes": "Actively researching ransomware protection & M365 backup"
+     }
+     ```
+

@@ -629,6 +629,17 @@
         <label>Change Access PIN</label>
         <input type="text" id="s-pin" placeholder="e.g. NAS2026" />
       </div>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+        <label style="font-size:12px; font-weight:800; color:#0f172a; display:block; margin-bottom:6px;">🔗 Hot Lead Webhook (Make.com / Zapier / Apollo / Website)</label>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input type="text" id="s-webhook-url" readonly style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px; background:#f8fafc; color:#0369a1; font-weight:600;" />
+          <button class="btn btn-outline btn-xs" type="button" onclick="copyWebhookUrl()">📋 Copy</button>
+        </div>
+        <div style="font-size:11px; color:#64748b; line-height:1.4;">
+          POST JSON to this URL with header <code>x-nas-webhook-secret</code> (set <code>NAS_WEBHOOK_SECRET</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Env Vars). Incoming hot leads automatically land in your CRM + Today's Tasks!
+        </div>
+      </div>
+
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇ Download JSON Backup</button>
         <label class="btn btn-outline btn-sm" style="margin:0;">
@@ -684,6 +695,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="/app.js?v=6"></script>
+<script src="/app.js?v=7"></script>
 </body>
 </html>
